@@ -26,14 +26,14 @@ To create payment on our backend you'll need:
 - authenticity_token (available on merchant's dashboard)
 
 Additionally we require following fields:
-- amount: Integer - amount is in minor units, ie. 10.24 USD is send as 1024
-- order_number: String(min_length: 2, max_length: 40) - unique order identifier
-- currency: String(min_length: 3, max_length: 3) - One of supported currencies (BAM, HRK, EUR, USD, CHF etc)
-- transaction_type: String - possible values are: authorize or purchase
-- order_info: String(min_length: 3, max_length: 100) - short description of order being processed
+- `amount: Integer` - amount is in minor units, ie. 10.24 USD is send as 1024
+- `order_number: String(min_length: 2, max_length: 40)` - unique order identifier
+- `currency: String(min_length: 3, max_length: 3)` - One of supported currencies (BAM, HRK, EUR, USD, CHF etc)
+- `transaction_type: String` - possible values are: `authorize` or `purchase`
+- `order_info: String(min_length: 3, max_length: 100)` - short description of order being processed
 
 Optionally we offer setting payment scenario, which can be one of:
-- scenario: String - possible values are: `charge` or `add_payment_method` 
+- `scenario: String` - possible values are: `charge` or `add_payment_method` 
 
 Scenario `charge` charges customer amount. Depending on `transaction_type` amount is reserved (authorize) or captured (purchase).
 

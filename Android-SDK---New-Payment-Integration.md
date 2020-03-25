@@ -22,8 +22,8 @@ This step is preferably executed when you have enough information to create cust
 For simplicity we'll show example using [curl](https://curl.haxx.se/).
 
 To create payment on our backend you'll need:
-- merchant_key (available on merchant's dashboard)
-- authenticity_token (available on merchant's dashboard)
+- `merchant_key` (available on merchant's dashboard)
+- `authenticity_token` (available on merchant's dashboard)
 
 Additionally we require following fields:
 - `amount: Integer` - amount is in minor units, ie. 10.24 USD is send as 1024

@@ -217,7 +217,9 @@ Headers:
 |connection|keep-alive|
 
 Where `authorization` and `http_authorization` headers are created as:
-digest = sha512(merchant_key + body)
+
+`digest = sha512(merchant_key + body)`
+
 `authorization_header_value = WP3-callback digest`
 
 To check if request is valid check:

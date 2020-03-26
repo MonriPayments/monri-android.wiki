@@ -49,14 +49,19 @@ For request authentication we use `Authorization` header created from:
 - timestamp: Integer = unix timestamp (eg PHP's time())
 - digest: String = sha512(merchant_key + timestamp + authenticity_token + body_as_string)
 
-When we combine parts Authorization header should look like:
-`Authorization: WP3-v2 authenticity_token timestamp digest`
+Parts above are joined by space, so `Authorization` header should be in this form:
+
+`Authorization: schema authenticity_token timestamp digest`
+
+Example: `Authorization: WP3-v2 abc...def 1585229134 314d32d1...0b49`
+
+
 
 Request endpoint is `<base_url>/v2/payment/new` where base_url is:
 - `https://ipgtest.monri.com` for TEST environment
 - `https://ipg.monri.com` for PROD environment
 
-`NOTE`: Parametrize merchant_key, authenticity_token and base_url so it can be easily changed when you are ready for production environment.
+*TIP*: Parametrize merchant_key, authenticity_token and base_url so it can be easily changed when you are ready for production environment.
 
 Payment/new response contains:
 - status: String: approved | declined
@@ -86,7 +91,7 @@ curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
 
 $timestamp = time();
 $digest = hash('sha512', $key . $timestamp .$authenticity_token. $data_string);
-$authorization = "WP3-v2 $authenticity_token $timestamp  $digest";
+$authorization = "WP3-v2 $authenticity_token $timestamp $digest";
             
 curl_setopt($ch, CURLOPT_HTTPHEADER, array(
     'Content-Type: application/json',
@@ -226,4 +231,3 @@ To check if request is valid check:
 - if authorization header schema is `WP3-callback`
 - extract digest as second part
 - verify digest
-

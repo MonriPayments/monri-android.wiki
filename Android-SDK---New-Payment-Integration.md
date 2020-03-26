@@ -26,14 +26,18 @@ To create payment on our backend you'll need:
 - `authenticity_token` (available on merchant's dashboard)
 
 Additionally we require following fields:
-- `amount: Integer` - amount is in minor units, ie. 10.24 USD is send as 1024
-- `order_number: String(min_length: 2, max_length: 40)` - unique order identifier
-- `currency: String(min_length: 3, max_length: 3)` - One of supported currencies (BAM, HRK, EUR, USD, CHF etc)
-- `transaction_type: String` - possible values are: `authorize` or `purchase`
-- `order_info: String(min_length: 3, max_length: 100)` - short description of order being processed
+|field|length|type|description|
+|---------|---------|---------|---------|
+|amount|1-11| Integer|amount is in minor units, ie. 10.24 USD is send as 1024|
+|order_number|2-40|String| unique order identifier|
+|currency|3|String| One of supported currencies (BAM, HRK, EUR, USD, CHF etc)|
+|transaction_type|enum|String|possible values are: `authorize` or `purchase`|
+|order_info|3-100|String| short description of order being processed|
 
 Optionally we offer setting payment scenario, which can be one of:
-- `scenario: String` - possible values are: `charge` or `add_payment_method` 
+|field|length|type|description|
+|---------|---------|---------|---------|
+|scenario|enum| String| possible values are: `charge` or `add_payment_method` |
 
 Scenario `charge` charges customer amount. Depending on `transaction_type` amount is reserved (authorize) or captured (purchase).
 
@@ -57,7 +61,7 @@ Request endpoint is `<base_url>/v2/payment/new` where base_url is:
 Payment/new response contains:
 - status: String: approved | declined
 - id: String - Unique payment identifier used to track payment flow on Monri's side. Useful for debugging if something goes wrong. Save this value in your database.
-- client_secret: String - Value you'l send to your application which then will use this secret to confirm payment using Monri Android SDK.
+- client_secret: String - Value you'll send to your application which then will use this secret to confirm payment using Monri Android SDK.
 
 Request example in PHP:
 
@@ -103,3 +107,121 @@ if (curl_errno($ch)) {
 
 var_dump($response);
 ```
+
+## Confirm payment on merchant's application
+
+After you've created payment on a backend and sent client_secret back to your application you need to confirm payment using Monri's SDK.
+
+Steps:
+- ensure you have valid client_secret (created on backend using payment/new)
+- create Monri instance - this.monri = new Monri(context, monriApiOptions);
+- implement onActivityResult
+
+```java
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        // For this to work you'll need to implement interface ResultCallback<PaymentResult>
+        // onSuccess method is invoked if payment is successfully processed
+        // onError method is invoked if an error occurred during processing
+        ResultCallback<PaymentResult> callback = this;
+        final boolean monriPaymentResult = monri.onPaymentResult(requestCode, data, callback);
+        if (!monriPaymentResult) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+```
+- result is delivered via `ResultCallback`
+- collect Customer params and create `CustomerParams` instance
+- create `TransactionParams` from `customerParams`, set other values if needed (eg override `order_info`)
+- create `ConfirmPaymentParams` from client_secret, customer params and transaction params
+- invoke `monri.confirmPayment(context, confirmPaymentParams)`
+- payment result will be returned to onActivityResult via setResult
+
+*NOTE* Values set in `TransactionParams` and `CustomerParams` will override those set in `payment/new` request.
+
+CustomerParams:
+|attribute|length|type|description|
+|---------|---------|---------|---------|
+|full_name|	3-30|	String	|buyer's full name|
+|address|	3-100|	String	|buyer's address|
+|city|	3-30	|String	|buyer's city|
+|zip|	3-9	|String	|buyer's zip|
+|country|	2|	String	|buyer's country - [ISO two letter code](https://en.wikipedia.org/wiki/ISO_3166-1)|
+|phone|	3-30	|String	|buyer's phone|
+|email|	3-100	|String	|buyer's email|
+
+TransactionParams is used to override values set in `payment/new`.
+
+------
+Integration example is available in SDK's example and on [this link](https://github.com/MonriPayments/monri-android/blob/master/app/src/main/java/com/monri/android/example/PaymentPickerActivity.java)
+
+## Getting payment result on merchant's backend
+
+Although you can easily collect payment result directly in application via `onSuccess` call it's better to implement callback listener (WebHook) on your backend.
+
+Requirements:
+- it must be available over the Internet
+- it must be secured (HTTPS)
+- it must be set in merchant's setup on Monri's dashboard (if you are not able to set this value contact support@monri.com)
+
+How it works:
+- upon transaction processing and approval we'll send POST request to callback endpoint defined in merchant's settings
+- validate received request to check if it's from us
+- update/deliver order
+
+Example of POST request sent to callback endpoint:
+
+Body:
+
+```json
+{
+  "id": 214,
+  "acquirer": "integration_acq",
+  "order_number": "3159daf002e3809",
+  "amount": 100,
+  "currency": "HRK",
+  "ch_full_name": "John Doe",
+  "outgoing_amount": 100,
+  "outgoing_currency": "HRK",
+  "approval_code": "687042",
+  "response_code": "0000",
+  "response_message": "approved",
+  "reference_number": "000003036888",
+  "systan": "000214",
+  "eci": "06",
+  "xid": null,
+  "acsv": null,
+  "cc_type": "visa",
+  "status": "approved",
+  "created_at": "2020-03-26T11:09:17.959+01:00",
+  "transaction_type": "purchase",
+  "enrollment": "N",
+  "authentication": null,
+  "pan_token": null,
+  "masked_pan": "411111-xxx-xxx-1111",
+  "issuer": "xml-sim",
+  "number_of_installments": null,
+  "custom_params": "{a:b, c:d}"
+}
+```
+
+Headers:
+|header|value|
+|------|-----|
+|accept-encoding|gzip;q=1.0,deflate;q=0.6,identity;q=0.3|
+|authorization|WP3-callback d5e4528ad8a0e0f4262e518c663d5ff83cd4a8f381db68f9d30f99961409ceebb719c16d423757fc36c532b902c987012f5825dc8d32dde3a9b7ed95876be77a|
+|content-type|application/json|
+|http_authorization|WP3-callback d5e4528ad8a0e0f4262e518c663d5ff83cd4a8f381db68f9d30f99961409ceebb719c16d423757fc36c532b902c987012f5825dc8d32dde3a9b7ed95876be77a|
+|user-agent|Faraday v0.15.4|
+|content-length|621|
+|connection|keep-alive|
+
+Where `authorization` and `http_authorization` headers are created as:
+digest = sha512(merchant_key + body)
+`authorization_header_value = WP3-callback digest`
+
+To check if request is valid check:
+- if authorization header schema is `WP3-callback`
+- extract digest as second part
+- verify digest
+

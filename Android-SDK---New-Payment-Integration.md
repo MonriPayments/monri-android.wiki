@@ -28,7 +28,7 @@ To create payment on our backend you'll need:
 Additionally we require following fields:
 |field|length|type|description|
 |---------|---------|---------|---------|
-|amount|1-11| Integer|amount is in minor units, ie. 10.24 USD is send as 1024|
+|amount|1-11| Integer|amount is in minor units, ie. 10.24 USD is sent as 1024|
 |order_number|2-40|String| unique order identifier|
 |currency|3|String| One of supported currencies (BAM, HRK, EUR, USD, CHF etc)|
 |transaction_type|enum|String|possible values are: `authorize` or `purchase`|

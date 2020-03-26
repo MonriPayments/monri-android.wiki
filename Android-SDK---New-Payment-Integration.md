@@ -43,8 +43,8 @@ Scenario `charge` charges customer amount. Depending on `transaction_type` amoun
 
 Scenario `add_payment_method` provides simple way to implement 'Save card for future payments' functionality.
 
-Request authentication is via `Authorization` header created from:
-- schema: String = `WP3-v2`
+For request authentication we use `Authorization` header created from:
+- authorization schema: String = `WP3-v2`
 - authenticity_token: String = value from merchant's configuration
 - timestamp: Integer = unix timestamp (eg PHP's time())
 - digest: String = sha512(merchant_key + timestamp + authenticity_token + body_as_string)

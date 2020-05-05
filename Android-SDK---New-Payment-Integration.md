@@ -19,7 +19,7 @@ Continue following this wiki to learn how to create payment on backend.
 
 This step is preferably executed when you have enough information to create customer's order.
 
-For simplicity we'l show example using [curl](https://curl.haxx.se/) in PHP.
+For simplicity we'll show example using [curl](https://curl.haxx.se/) in PHP.
 
 To create payment on our backend you'll need:
 - `merchant_key` (available on merchant's dashboard)

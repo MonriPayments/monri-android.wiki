@@ -1,1 +1,8 @@
 Welcome to the monri-android wiki!
+
+To get started read one of:
+
+- [Payment API Integration](https://github.com/MonriPayments/monri-android/wiki/Payment-API-Integration)
+- [Tokens API Integration](https://github.com/MonriPayments/monri-android/wiki/Tokens-API-Integration)
+
+If you have any questions please let us know at support@monri.com

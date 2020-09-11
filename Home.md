@@ -1,4 +1,4 @@
-Welcome to the monri-android wiki!
+Welcome to the Monri's Android SDK wiki!
 
 To get started read one of:
 

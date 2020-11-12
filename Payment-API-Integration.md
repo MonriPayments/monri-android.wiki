@@ -15,6 +15,77 @@ It reduces integration time significantly simply by requiring implementation of 
 
 Continue following this wiki to learn how to create payment on backend.
 
+## Collecting credit card information[](https://monri.com/docs/mobile/android#collecting-credit-card-information)
+
+At some point in the flow of your app, you’ll want to obtain payment details from the user. There are a couple ways to do this:
+-   Use our built-in card input widget to collect card information
+-   Build your own credit card form
+
+Instructions for each route follows, although you may want to write your app to offer support for both.
+
+## Using the card input widget
+To collect card data from your customers directly, you can use Monri’s [CardInputWidget](https://github.com/monri/monri-android/blob/master/monri/src/main/java/com/monri/android/view/CardInputWidget.java) in your application. You can include it in any view’s layout file.
+
+```
+<com.monri.android.view.CardInputWidget
+    android:id="@+id/card_input_widget"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+```
+This allows your customers to input all of the required data for their card: the number, the expiration date, and the CVV code. Note that the value of the `Card` object is `null` if the data in the widget is either incomplete or fails client-side validity checks.
+
+```
+import com.monri.android.view.CardInputWidget;
+CardInputWidget cardInputWidget = (CardInputWidget) findViewById(R.id.card_input_widget);
+
+Card cardToSave = cardInputWidget.getCard();
+if (cardToSave == null) {
+    errorDialogHandler.showError("Invalid Card Data");
+}
+```
+If you have any other data that you would like to associate with the card, such as name, address, or ZIP code, you can put additional input controls on your layout and add them directly to the `Card` object.
+
+```
+cardToSave = cardToSave.toBuilder().name("Customer Name").build();
+cardToSave = cardToSave.toBuilder().addressZip("12345").build();
+```
+## Building your own form
+
+If you build your own payment form, you’ll need to collect at least your customers’ card numbers and expiration dates. Monri strongly recommends collecting the CVC. You can optionally collect the user’s name and billing address for additional fraud protection.
+
+Once you’ve collected a customer’s information, you will need to exchange the information for a Monri token.
+
+### Creating & validating cards from a custom form
+To create a `Card` object from data you’ve collected from other forms, you can create the object with its constructor.
+
+```
+import com.monri.android.model.Card;
+
+//...
+//...
+public void onAddCard(String cardNumber, String cardExpMonth,
+                      String cardExpYear, String cardCVC) {
+  final Card card = Card.create(
+    cardNumber,
+    cardExpMonth,
+    cardExpYear,
+    cardCVC
+  );
+
+  card.validateNumber();
+  card.validateCVC();
+}
+```
+As you can see in the example above, the `Card` instance contains some helpers to validate that the card number passes the Luhn check, that the expiration date is the future, and that the CVC looks valid. You’ll probably want to validate these three things at once, so we’ve included a `validateCard` function that does so.
+
+```
+// The Card class will normalize the card number
+final Card card = Card.create("4242-4242-4242-4242", 12, 2020, "123");
+if (!card.validateCard()) {
+  // Show errors
+}
+```
+
 ## Creating new payment on merchant's backend
 
 This step is preferably executed when you have enough information to create customer's order.

@@ -161,12 +161,12 @@ curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 1);
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
 
 $timestamp = time();
-$digest = hash('sha512', $key . $timestamp .$authenticity_token. $data_string);
+$digest = hash('sha512', $key . $timestamp .$authenticity_token. $body_as_string);
 $authorization = "WP3-v2 $authenticity_token $timestamp $digest";
             
 curl_setopt($ch, CURLOPT_HTTPHEADER, array(
     'Content-Type: application/json',
-    'Content-Length: ' . strlen($data_string),
+    'Content-Length: ' . strlen($body_as_string),
     'Authorization: '.$authorization
   )
 );
@@ -209,7 +209,8 @@ Steps:
 - result is delivered via `ResultCallback`
 - collect Customer params and create `CustomerParams` instance
 - create `TransactionParams` from `customerParams`, set other values if needed (eg override `order_info`)
-- create `ConfirmPaymentParams` from client_secret, customer params and transaction params
+- obtain `PaymentMethodsParams` from card via card.toPaymentMethodParams()
+- create `ConfirmPaymentParams` from client_secret, payment method params and transaction params
 - invoke `monri.confirmPayment(context, confirmPaymentParams)`
 - payment result will be returned to onActivityResult via setResult
 

@@ -35,8 +35,8 @@ To collect card data from your customers directly, you can use Monri’s [CardMu
 This allows your customers to input all of the required data for their card: the number, the expiration date, and the CVV code. Note that the value of the `Card` object is `null` if the data in the widget is either incomplete or fails client-side validity checks.
 
 ```
-import com.monri.android.view.CardInputWidget;
-CardInputWidget cardInputWidget = (CardInputWidget) findViewById(R.id.card_input_widget);
+import com.monri.android.view.CardMultilineWidget;
+CardMultilineWidget cardInputWidget = (CardMultilineWidget) findViewById(R.id.card_input_widget);
 
 Card cardToSave = cardInputWidget.getCard();
 if (cardToSave == null) {

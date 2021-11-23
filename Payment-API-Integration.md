@@ -24,10 +24,10 @@ At some point in the flow of your app, you’ll want to obtain payment details f
 Instructions for each route follows, although you may want to write your app to offer support for both.
 
 ## Using the card input widget
-To collect card data from your customers directly, you can use Monri’s [CardInputWidget](https://github.com/monri/monri-android/blob/master/monri/src/main/java/com/monri/android/view/CardInputWidget.java) in your application. You can include it in any view’s layout file.
+To collect card data from your customers directly, you can use Monri’s [CardMultilineWidget](https://github.com/monri/monri-android/blob/master/monri/src/main/java/com/monri/android/view/CardMultilineWidget.java) in your application. You can include it in any view’s layout file.
 
 ```
-<com.monri.android.view.CardInputWidget
+<com.monri.android.view.CardMultilineWidget
     android:id="@+id/card_input_widget"
     android:layout_width="match_parent"
     android:layout_height="wrap_content" />

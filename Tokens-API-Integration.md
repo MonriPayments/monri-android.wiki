@@ -79,7 +79,7 @@ As you can see in the example above, the `Card` instance contains some helpers t
 
 ```
 // The Card class will normalize the card number
-final Card card = Card.create("4242-4242-4242-4242", 12, 2020, "123");
+final Card card = Card.create("4242-4242-4242-4242", 12, 2025, "123");
 if (!card.validateCard()) {
   // Show errors
 }
@@ -87,7 +87,7 @@ if (!card.validateCard()) {
 ### Securely sending payment information to Monri
 
 ```java
-final Card card = Card.create("4111111111111111", 12, 2020, "123");
+final Card card = Card.create("4111111111111111", 12, 2025, "123");
 // Remember to validate the card object before you use it to save time.
 if (!card.validateCard()) {
   // Do not continue token creation.

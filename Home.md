@@ -4,5 +4,6 @@ To get started read one of:
 
 - [Payment API Integration](https://github.com/MonriPayments/monri-android/wiki/Payment-API-Integration)
 - [Tokens API Integration](https://github.com/MonriPayments/monri-android/wiki/Tokens-API-Integration)
+- [Customers API](https://github.com/MonriPayments/monri-android/wiki/Customers-API)
 
 If you have any questions please let us know at support@monri.com

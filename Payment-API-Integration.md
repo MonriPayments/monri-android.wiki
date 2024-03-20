@@ -190,29 +190,16 @@ After you've created payment on a backend and sent client_secret back to your ap
 
 Steps:
 - ensure you have valid client_secret (created on backend using payment/new)
-- create Monri instance - this.monri = new Monri(context, monriApiOptions);
-- implement onActivityResult
-
-```java
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        // For this to work you'll need to implement interface ResultCallback<PaymentResult>
-        // onSuccess method is invoked if payment is successfully processed
-        // onError method is invoked if an error occurred during processing
-        ResultCallback<PaymentResult> callback = this;
-        final boolean monriPaymentResult = monri.onPaymentResult(requestCode, data, callback);
-        if (!monriPaymentResult) {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-    }
-```
-- result is delivered via `ResultCallback`
+- create `Monri` instance (inside the `onCreate()` method of the activity) - `this.monri = new Monri((ActivityResultCaller) this, monriApiOptions);`
 - collect Customer params and create `CustomerParams` instance
 - create `TransactionParams` from `customerParams`, set other values if needed (eg override `order_info`)
-- obtain `PaymentMethodsParams` from card via card.toPaymentMethodParams()
+- obtain `PaymentMethodsParams`:
+  - For card payments: from `Card` instance via `card.toPaymentMethodParams()`
+  - For crypto payments: from `DirectPayment` instance via `directPayment.toPaymentMethodParams();`
 - create `ConfirmPaymentParams` from client_secret, payment method params and transaction params
-- invoke `monri.confirmPayment(context, confirmPaymentParams)`
-- payment result will be returned to onActivityResult via setResult
+- create `ActionResultConsumer<PaymentResult>` instance
+- invoke `monri.confirmPayment(confirmPaymentParams, actionResultConsumer)`
+- payment result will be returned to the actionResultConsumer instance
 
 *NOTE* Values set in `TransactionParams` and `CustomerParams` will override those set in `payment/new` request.
 

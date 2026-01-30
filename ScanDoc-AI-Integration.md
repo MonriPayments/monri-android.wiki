@@ -57,7 +57,7 @@ public void validateScannedCard(
 * **validationConfiguration** - validation options, see full docs
 * **resultCallback** - actions to perform on success or error
 
-Validation is not optional, but it is recommended. The extraction call can be configured to perform image validation prior to the extraction process.
+Validation isnot mandatory, but it is recommended. The extraction call can be configured to perform image validation prior to the extraction process.
 **Image resizing and compression is handled by the SDK, you just need to pass in the captured image.**
 
 If the method succeeds, an instance of ValidationResponse is returned:

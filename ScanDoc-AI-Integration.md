@@ -1,7 +1,7 @@
 # Requirements
 
-Minimum supported android version – API level 21
-Tested up to (including) – API level 36
+* Minimum supported android version – API level 21
+* Tested up to (including) – API level 36
 
 # Implementation
 
@@ -19,7 +19,7 @@ Create an instance of the ScanDocApi class with the ScanDocApiOptions
 ### Parameters
 * **scanDocApiBaseUrl** - backend base url
 * **userKey** - API key required by backend
-* **subclient** - id that can be used to identify customers, defined by you
+* **subclient** - ID that can be used to identify customers, defined by you
 * **acceptTermsAndConditions** - must be set to true in order for network calls to work
 
 Example:
@@ -54,15 +54,16 @@ public void validateScannedCard(
 ```
 ### Parameters
 * **scannedCardImages** - array of bitmaps or byte arrays representing image
-* **validationConfiguration** - validation options
+* **validationConfiguration** - validation options, see full docs
 * **resultCallback** - actions to perform on success or error
 
+Validation is not optional, but it is recommended. The extraction call can be configured to perform image validation prior to the extraction process.
 **Image resizing and compression is handled by the SDK, you just need to pass in the captured image.**
 
 If the method succeeds, an instance of ValidationResponse is returned:
 
-* **transactionID** - id of the validation call
-* **uploadedAt** -time of the request
+* **transactionID** - ID of the validation call
+* **uploadedAt** - time of the request
 * **productName** - ScanApp version
 * **errors** - descriptions of errors that occurred
 * **warnings** - descriptions of warnings that occurred
@@ -112,7 +113,7 @@ public void extractDataFromScannedCard(
 ### Parameters:
 
 * **scannedCardImage** - bitmap or byte array representing image
-* **ExtractionConfiguration** - extraction options
+* **ExtractionConfiguration** - extraction options, see full docs
 * **resultCallback** - actions to perform on success or error
 
 **Image resizing and compression is handled by the SDK, you just need to pass in the captured image.**

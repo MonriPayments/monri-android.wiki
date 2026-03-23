@@ -142,6 +142,26 @@ scanDocApi.extractDataFromScannedCard(
                 new ScanDocExtractionCallback()
         );
 ```
+# Implementation recommendations
+
+Start the camera and enable a timer that runs every **10ms**:
+
+- Capture a **validation frame** at `384x384`
+- Capture a **full frame** at the video's native resolution
+- Send the validation frame to `/validation/` along with the current `BlurValues` field (a list of blur values from previous responses)
+
+## Handling the Validation Response
+
+| InfoCode | Meaning | Action |
+|----------|---------|--------|
+| `1009` | Waiting for camera to focus | Continue validation. If the response contains `DetectedBlurValue`, add it to the local `BlurValues` list (keep the last 7–10 values). If it does **not** contain `DetectedBlurValue`, reset `BlurValues` to empty. |
+| `1000` | Validated | Immediately call `/extraction/` with the corresponding full-resolution frame from the same moment. |
+| Other | See [Validation Info Codes](https://scandoc.readme.io/reference/validation-info-codes-copy) | Optionally display an info message to the user on how to adjust/improve the card position, and continue validation. |
+
+## Important Notes
+
+- The minimum recommended image resolution for extraction is **1280×720**.
+
 
 # Sources and documentation
 * Anti-blur procedure: https://scandoc.readme.io/reference/anti-blur-procedure-copy

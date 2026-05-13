@@ -1,6 +1,6 @@
 # Requirements
 
-* Minimum supported API level 21
+* Minimum supported API level 23
 
 # Setup
 

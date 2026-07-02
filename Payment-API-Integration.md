@@ -216,6 +216,34 @@ CustomerParams:
 
 TransactionParams is used to override values set in `payment/new`.
 
+### BrowserInfo parameter
+
+The browserInfo parameter in ConfirmPaymentParams is used to supply browser/device details (screen size, color depth, user agent, time zone offset, language, HTTP headers) required for 3DS authentication. If browserInfo is not provided when confirming a payment, the SDK generates it automatically via BrowserInfo.create(context).
+
+You may still construct and pass your own BrowserInfo if you need custom values:
+
+```java
+  BrowserInfo browserInfo = BrowserInfo.create(context);
+  // optional customization
+  browserInfo.setLanguage("en");
+
+  ConfirmPaymentParams params = ...;
+  params.setBrowserInfo(browserInfo);
+```
+
+  | Property | Type | JSON key | Description | Auto-populated value |
+  |----------|------|----------|-------------|----------------------|
+  | `screenWidth` | `int` | `screen_width` | Width of the device screen, in pixels. | `DisplayMetrics.widthPixels` |
+  | `screenHeight` | `int` | `screen_height` | Height of the device screen, in pixels. | `DisplayMetrics.heightPixels` |
+  | `colorDepth` | `int` | `color_depth` | Screen color depth, in bits per pixel. | Fixed at `24` |
+  | `userAgent` | `String` | `user_agent` | The device's user agent string. | `WebSettings.getDefaultUserAgent(context)`, falling back to the `http.agent` system property |
+  | `timeZoneOffset` | `int` | `time_zone_offset` | Difference, in minutes, between UTC and local time. Follows the JS `getTimezoneOffset()` convention (positive when local time is behind UTC). | `-TimeZone.getDefault().getOffset(...) / 60000` |
+  | `language` | `String` | `language` | The device's language (ISO code). | `Locale.getDefault().getLanguage()` |
+  | `javaEnabled` | `boolean` | `java_enabled` | Whether Java is enabled in the browser. | Always `false` on Android |
+  | `httpAccept` | `String` | `http_accept` | Value of the HTTP `Accept` header. | Fixed at `*/*` |
+  | `httpUserAgent` | `String` | `http_user_agent` | Value of the HTTP `User-Agent` header. | Same as `userAgent` |
+  | `httpAcceptLanguage` | `String` | `http_accept_language` | Value of the HTTP `Accept-Language` header. | Same as `language` |
+
 ------
 Integration example is available in SDK's example and on [this link](https://github.com/MonriPayments/monri-android/blob/master/app/src/main/java/com/monri/android/example/PaymentPickerActivity.java)
 

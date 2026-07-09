@@ -318,3 +318,7 @@ To check if request is valid check:
 - if authorization header schema is `WP3-callback`
 - extract digest as second part
 - verify digest
+
+### setPaymentResultConsumer method
+
+The Monri.setPaymentResultConsumer method can be used to configure the ActionResultConsumer which should receive the PaymentResult. Use this in the onCreate method of the client activity in order to be able to receive the result in case of process death / recreation
